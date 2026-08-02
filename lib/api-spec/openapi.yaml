@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: telegram
+    description: Telegram emoji pack operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /telegram/emoji-pack:
+    get:
+      operationId: getTelegramEmojiPack
+      tags: [telegram]
+      summary: Fetch the configured Telegram emoji pack
+      description: Returns the animated custom emojis from the configured source pack for private review.
+      responses:
+        "200":
+          description: Emoji pack contents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelegramEmojiPack"
+        "502":
+          description: Telegram API unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +54,52 @@ components:
           type: string
       required:
         - status
+    TelegramEmoji:
+      type: object
+      properties:
+        index:
+          type: number
+        emoji:
+          type: string
+        fileUniqueId:
+          type: string
+        contentType:
+          type: string
+        data:
+          type: string
+          description: Base64-encoded gzip-compressed Lottie animation (.tgs)
+      required:
+        - index
+        - emoji
+        - fileUniqueId
+        - contentType
+        - data
+    TelegramEmojiPack:
+      type: object
+      properties:
+        name:
+          type: string
+        title:
+          type: string
+        stickerType:
+          type: string
+        count:
+          type: number
+        stickers:
+          type: array
+          items:
+            $ref: "#/components/schemas/TelegramEmoji"
+      required:
+        - name
+        - title
+        - stickerType
+        - count
+        - stickers
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
 

@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Emoji Gallery"
+description = "A private web gallery that displays the animated custom emojis fetched from the Telegram source pack in one view for review."
+version = "1.0.0"
+id = "artifacts/emoji-gallery"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22155
+
+[services.development]
+run = "pnpm --filter @workspace/emoji-gallery run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/emoji-gallery", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/emoji-gallery/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22155"
+BASE_PATH = "/"
